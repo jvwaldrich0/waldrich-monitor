@@ -51,7 +51,7 @@ It reads `/proc` and `/sys` by itself, without a service that stays behind. One 
 
 ### Dynamic Island
 
-[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows the same numbers in an addon and warns when one passes its limit. It doesn't need this window open.
+[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows the processor, memory, heat and network in an addon, and warns when one passes its limit. It reads them by itself, so this window doesn't have to be open. The limits of your own and the link that opens Vitro Monitor are in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/50), not in a release yet.
 
 ## Not here
 
