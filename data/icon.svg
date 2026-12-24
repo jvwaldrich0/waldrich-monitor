@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f3f46"/><stop offset="1" stop-color="#1c1c1f"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ea2ff"/><stop offset="1" stop-color="#0a74f0"/></linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ea2ff" stop-opacity=".5"/><stop offset="1" stop-color="#3ea2ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="27" fill="url(#body)"/>
+  <rect x="8.750" y="8.750" width="110.500" height="110.500" rx="26.250" fill="none" stroke="url(#edge)" stroke-width="1.500"/>
+  <path d="M24 72C32 72 32 60 40 60S48 68 54 68S62 32 71 32S80 58 87 58S95 48 104 48V84H24z" fill="url(#fade)"/>
+  <path d="M24 72C32 72 32 60 40 60S48 68 54 68S62 32 71 32S80 58 87 58S95 48 104 48" fill="none" stroke="url(#blue)" stroke-width="6.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="71" cy="32" r="6" fill="#fff"/>
+  <g fill="#f5f5f7"><rect x="24" y="92" width="36" height="9" rx="4.500" fill-opacity=".85"/><rect x="66" y="92" width="38" height="9" rx="4.500" fill-opacity=".18"/></g>
+</svg>

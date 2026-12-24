@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+cmake_minimum_required(VERSION 3.24)
+project(vitro-monitor VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(APP_ID io.github.jvwaldrich0.VitroMonitor)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Qt6 6.9 REQUIRED COMPONENTS DBus Quick Svg LinguistTools)
+find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(KF6WindowSystem REQUIRED)
+find_package(KF6Config REQUIRED)
+include(GNUInstallDirs)
+qt_standard_project_setup(REQUIRES 6.9 I18N_TRANSLATED_LANGUAGES pt es)
+
+file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+set_source_files_properties(qml/Theme.qml qml/Say.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set(CORE src/machine.h src/machine.cpp src/gpu.cpp src/apps.h src/apps.cpp src/monitor.h src/monitor.cpp src/rows.h src/rows.cpp)
+
+# The app, and the same one with a made-up computer: for the tests and the pictures, never installed.
+function(add_app name)
+    qt_add_executable(${name} src/main.cpp)
+    qt_add_qml_module(${name} URI VitroMonitor OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${name}-qml/VitroMonitor
+        SOURCES ${CORE} src/graph.h src/graph.cpp src/eye.h src/eye.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+        QML_FILES ${QML_FILES})
+    target_include_directories(${name} PRIVATE src)
+    target_compile_definitions(${name} PRIVATE APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}")
+    target_compile_options(${name} PRIVATE -Wall -Wextra)
+    target_link_libraries(${name} PRIVATE Qt6::DBus Qt6::Quick Qt6::Svg KF6::WindowSystem KF6::ConfigCore ${CMAKE_DL_LIBS})
+    qt_add_resources(${name} "icon" PREFIX "/" BASE data FILES data/icon.svg)
+endfunction()
+add_app(vitro-monitor)
+set(APPS vitro-monitor)
+
+option(SAMPLE "Build vitro-monitor-sample too, with a made-up computer" OFF)
+if(SAMPLE)
+    add_app(vitro-monitor-sample)
+    target_sources(vitro-monitor-sample PRIVATE tests/sample.h tests/sample.cpp)
+    target_include_directories(vitro-monitor-sample PRIVATE tests)
+    target_compile_definitions(vitro-monitor-sample PRIVATE SAMPLE)
+    list(APPEND APPS vitro-monitor-sample)
+endif()
+qt_add_translations(TARGETS ${APPS} SOURCE_TARGETS vitro-monitor TS_FILES i18n/vitro-monitor_pt.ts i18n/vitro-monitor_es.ts RESOURCE_PREFIX /i18n)
+
+if(TARGET Qt6::Test)
+    enable_testing()
+    qt_add_executable(tst_monitor EXCLUDE_FROM_ALL tests/tst_monitor.cpp tests/sample.h tests/sample.cpp ${CORE})
+    target_include_directories(tst_monitor PRIVATE src tests)
+    target_compile_options(tst_monitor PRIVATE -Wall -Wextra)
+    target_link_libraries(tst_monitor PRIVATE Qt6::Qml Qt6::Test KF6::ConfigCore ${CMAKE_DL_LIBS})
+    add_test(NAME monitor COMMAND tst_monitor)
+    set_tests_properties(monitor PROPERTIES TIMEOUT 120)
+endif()
+
+configure_file(data/vitro-monitor.desktop.in ${APP_ID}.desktop @ONLY)
+install(TARGETS vitro-monitor)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${APP_ID}.svg)
