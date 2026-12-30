@@ -7,7 +7,7 @@ Sheet {
     glyph: "settings"
     light: true
     title: qsTr("Preferences")
-    subtitle: "Vitro Monitor " + Qt.application.version
+    subtitle: "Monitor " + Qt.application.version
     Item {
         width: parent.width
         height: Math.max(28, words.height)

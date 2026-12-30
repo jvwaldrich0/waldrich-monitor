@@ -14,7 +14,7 @@ Window {
 
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
-    title: "Vitro Monitor"
+    title: "Monitor"
     visible: true
     width: 1080
     height: 720
