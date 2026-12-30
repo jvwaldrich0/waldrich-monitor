@@ -49,9 +49,9 @@ It reads `/proc` and `/sys` by itself, without a service that stays behind. One 
 - A number with ≈ is an estimate: Intel graphics don't tell their use, so it comes from how long the card slept.
 - A laptop's NVIDIA card isn't woken up to be measured.
 
-### Dynamic Island
+### Waldrich Island
 
-[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows the processor, memory, heat and network in an addon, and warns when one passes its limit. It reads them by itself, so this window doesn't have to be open. The limits of your own and the link that opens Waldrich Monitor are in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/50), not in a release yet.
+[Waldrich Island](https://github.com/jvwaldrich0/waldrich-island) shows the processor, memory, heat and network in an addon, and warns when one passes its limit. It reads them by itself, so this window doesn't have to be open. The limits of your own and the link that opens Waldrich Monitor are in [a pull request](https://github.com/jvwaldrich0/waldrich-island/pull/50), not in a release yet.
 
 ## Not here
 
