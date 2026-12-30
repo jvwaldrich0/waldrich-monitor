@@ -38,15 +38,15 @@ public:
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    app.setOrganizationName(u"vitro-monitor"_s);
-    app.setApplicationName(u"vitro-monitor"_s);
+    app.setOrganizationName(u"waldrich-monitor"_s);
+    app.setApplicationName(u"waldrich-monitor"_s);
     app.setApplicationVersion(QStringLiteral(APP_VERSION));
     app.setDesktopFileName(QStringLiteral(APP_ID));
-    app.setApplicationDisplayName(u"Vitro Monitor"_s);
+    app.setApplicationDisplayName(u"Monitor"_s);
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral(APP_ID), QIcon(u":/icon.svg"_s)));
 
     QTranslator translator;
-    if (translator.load(QLocale(), u"vitro-monitor"_s, u"_"_s, u":/i18n"_s))
+    if (translator.load(QLocale(), u"waldrich-monitor"_s, u"_"_s, u":/i18n"_s))
         app.installTranslator(&translator);
 
     QCommandLineParser parser;
@@ -67,6 +67,6 @@ int main(int argc, char *argv[])
     engine.addImageProvider(u"icon"_s, new Icons);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.setInitialProperties({{u"monitor"_s, QVariant::fromValue(&monitor)}, {u"page"_s, QStringList{u"apps"_s, u"processes"_s}.contains(parser.value(page)) ? parser.value(page) : u"overview"_s}});
-    engine.loadFromModule("VitroMonitor", "Main");
+    engine.loadFromModule("WaldrichMonitor", "Main");
     return engine.rootObjects().isEmpty() ? 1 : app.exec();
 }

@@ -46,8 +46,8 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
-        QCoreApplication::setOrganizationName(u"vitro-monitor-test"_s);
-        QCoreApplication::setApplicationName(u"vitro-monitor-test"_s);
+        QCoreApplication::setOrganizationName(u"waldrich-monitor-test"_s);
+        QCoreApplication::setApplicationName(u"waldrich-monitor-test"_s);
         QLocale::setDefault(QLocale::c());
     }
 

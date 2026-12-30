@@ -2,7 +2,7 @@
 
 <img src="data/icon.svg" alt="" width="96">
 
-# Vitro Monitor
+# Waldrich Monitor
 
 **What your computer is doing, live, in dark and light glass, for KDE Plasma 6.**
 
@@ -17,7 +17,7 @@
 
 </div>
 
-Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro), [Vitro Tasks](https://github.com/jvwaldrich0/vitro-tasks) and [Vitro KeePass](https://github.com/jvwaldrich0/vitro-keepass). It works with any Plasma theme, and follows your colors and accent.
+Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro), [Waldrich Tasks](https://github.com/jvwaldrich0/waldrich-tasks) and [Waldrich KeePass](https://github.com/jvwaldrich0/waldrich-keepass). It works with any Plasma theme, and follows your colors and accent.
 
 - **Everything at a glance**: processor and each of its cores, memory and swap, network, graphics card, temperatures, disks and their free space. Point at a graph to read any moment of the last minute.
 - **Apps, not only processes**: a browser is one line with all of its processes inside.
@@ -32,7 +32,7 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro), [Vitro Tasks]
 
 Measured against Plasma System Monitor 6.7.5, one after the other in the same virtual screen, on a computer with about 610 processes:
 
-| | Vitro Monitor | Plasma System Monitor |
+| | Waldrich Monitor | Plasma System Monitor |
 |---|---|---|
 | Opens in | 0.12 s | 0.21 s |
 | Memory (PSS) | 52 MB | 92 MB, and 8 MB of its service |
@@ -49,9 +49,9 @@ It reads `/proc` and `/sys` by itself, without a service that stays behind. One 
 - A number with ≈ is an estimate: Intel graphics don't tell their use, so it comes from how long the card slept.
 - A laptop's NVIDIA card isn't woken up to be measured.
 
-### Dynamic Island
+### Waldrich Island
 
-[Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) shows the processor, memory, heat and network in an addon, and warns when one passes its limit. It reads them by itself, so this window doesn't have to be open. The limits of your own and the link that opens Vitro Monitor are in [a pull request](https://github.com/jvwaldrich0/dynamic-island/pull/50), not in a release yet.
+[Waldrich Island](https://github.com/jvwaldrich0/waldrich-island) shows the processor, memory, heat and network in an addon, and warns when one passes its limit. It reads them by itself, so this window doesn't have to be open. The limits of your own and the link that opens Waldrich Monitor are in [a pull request](https://github.com/jvwaldrich0/waldrich-island/pull/50), not in a release yet.
 
 ## Not here
 
@@ -63,8 +63,8 @@ You need Qt 6.9 or later, KWindowSystem 6, KConfig 6, CMake and a C++20 compiler
 
 ```sh
 sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kwindowsystem kconfig
-git clone https://github.com/jvwaldrich0/vitro-monitor
-cd vitro-monitor
+git clone https://github.com/jvwaldrich0/waldrich-monitor
+cd waldrich-monitor
 ./install.sh
 ```
 
@@ -94,7 +94,7 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12, an Intel p
 - **AMD graphics were not tried**: their numbers come from what the kernel driver documents.
 - Not tried: stopping while the screen is locked, with a real locker; processors with more than 16 cores; virtual machines and containers with their own `/proc`.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. The tests use a made-up computer, in `tests/sample.cpp`, and end only processes that they start: `cmake --build build --target tst_monitor && ctest --test-dir build`. To see the app with it, configure with `-DSAMPLE=ON` and run `build/vitro-monitor-sample`.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. The tests use a made-up computer, in `tests/sample.cpp`, and end only processes that they start: `cmake --build build --target tst_monitor && ctest --test-dir build`. To see the app with it, configure with `-DSAMPLE=ON` and run `build/waldrich-monitor-sample`.
 
 ## License
 

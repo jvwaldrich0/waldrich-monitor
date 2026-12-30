@@ -1,23 +1,23 @@
 [Desktop Entry]
 Type=Application
-Name=Vitro Monitor
+Name=Monitor
 GenericName=System monitor
 GenericName[es]=Monitor del sistema
 GenericName[pt]=Monitor do sistema
 Comment=What the computer is doing, and which app is behind it
 Comment[es]=Qué está haciendo el equipo y qué aplicación lo causa
 Comment[pt]=O que o computador está fazendo, e qual aplicativo está por trás
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-monitor
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-monitor
 Icon=@APP_ID@
 Terminal=false
 StartupNotify=true
-StartupWMClass=vitro-monitor
+StartupWMClass=waldrich-monitor
 Categories=Qt;KDE;System;Monitor;
-Keywords=task manager;process;cpu;memory;ram;kill;temperature;vitro;gerenciador de tarefas;processo;memória;tareas;proceso;
+Keywords=task manager;process;cpu;memory;ram;kill;temperature;waldrich;gerenciador de tarefas;processo;memória;tareas;proceso;
 Actions=processes;
 
 [Desktop Action processes]
 Name=Processes
 Name[es]=Procesos
 Name[pt]=Processos
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-monitor --page processes
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-monitor --page processes
