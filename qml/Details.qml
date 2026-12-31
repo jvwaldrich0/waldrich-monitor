@@ -20,7 +20,7 @@ Rectangle {
     color: Theme.row
     border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.06)
 
-    component Words: Text { color: Theme.dim; font.pixelSize: 11; textFormat: Text.PlainText; font.features: ({ "tnum": 1 }) }
+    component Words: Text { color: Theme.dim; font.pixelSize: Theme.px(11); textFormat: Text.PlainText; font.features: ({ "tnum": 1 }) }
     component Fact: Item {
         id: fact
         property string name
@@ -30,9 +30,9 @@ Rectangle {
         signal clicked
         visible: value !== ""
         width: parent.width
-        height: 20
-        Words { id: what; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, parent.width - 60); elide: Text.ElideRight; text: fact.name; color: fact.named ? Theme.text : Theme.dim; font.pixelSize: 12; font.underline: fact.named && touch.containsMouse }
-        Text { anchors { left: what.right; leftMargin: 10; right: parent.right; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle; text: fact.value; textFormat: Text.PlainText; color: fact.named ? Theme.dim : fact.link ? Theme.accent : Theme.text; font.pixelSize: 12; font.underline: !fact.named && touch.containsMouse; font.features: ({ "tnum": 1 }) }
+        height: Theme.px(20)
+        Words { id: what; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, parent.width - Theme.px(60)); elide: Text.ElideRight; text: fact.name; color: fact.named ? Theme.text : Theme.dim; font.pixelSize: Theme.px(12); font.underline: fact.named && touch.containsMouse }
+        Text { anchors { left: what.right; leftMargin: 10; right: parent.right; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; elide: Text.ElideMiddle; text: fact.value; textFormat: Text.PlainText; color: fact.named ? Theme.dim : fact.link ? Theme.accent : Theme.text; font.pixelSize: Theme.px(12); font.underline: !fact.named && touch.containsMouse; font.features: ({ "tnum": 1 }) }
         MouseArea { id: touch; enabled: fact.link; anchors.fill: parent; hoverEnabled: fact.link; cursorShape: Qt.PointingHandCursor; onClicked: fact.clicked() }
     }
 
@@ -41,19 +41,19 @@ Rectangle {
         x: 14
         y: 12
         width: parent.width - 28
-        height: 40
-        Picture { id: face; anchors.verticalCenter: parent.verticalCenter; size: 32; icon: panel.it.icon ?? ""; glyph: panel.it.app ? "settings" : "terminal" }
+        height: Theme.px(40)
+        Picture { id: face; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(32); icon: panel.it.icon ?? ""; glyph: panel.it.app ? "settings" : "terminal" }
         Column {
             anchors { left: face.right; leftMargin: 11; right: shut.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
             spacing: 1
-            Text { width: parent.width; elide: Text.ElideRight; text: panel.it.name === undefined ? "" : Say.group(panel.it); textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Text { width: parent.width; elide: Text.ElideRight; text: panel.it.name === undefined ? "" : Say.group(panel.it); textFormat: Text.PlainText; color: Theme.text; font.pixelSize: Theme.px(15); font.weight: Font.DemiBold }
             Words { width: parent.width; elide: Text.ElideRight; text: panel.it.app ? qsTr("Processes: %1").arg(panel.it.count ?? 0) : [panel.it.of, Say.state(panel.it.state ?? "")].filter(t => t).join("  ·  ") }
         }
         GlyphButton { id: shut; anchors { right: parent.right; verticalCenter: parent.verticalCenter } glyph: "close"; label: qsTr("Close"); onClicked: panel.closed() }
     }
     Flickable {
         id: flick
-        anchors { fill: parent; topMargin: 62; bottomMargin: 58; leftMargin: 14; rightMargin: 14 }
+        anchors { fill: parent; topMargin: 22 + Theme.px(40); bottomMargin: 26 + Math.max(Theme.px(32), whose.visible ? whose.height : 0); leftMargin: 14; rightMargin: 14 }
         acceptedButtons: Qt.NoButton
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -66,13 +66,13 @@ Rectangle {
                 width: parent.width
                 spacing: 6
                 Fact { name: qsTr("Processor"); value: Say.percent(panel.it.cpu) }
-                Trace { width: parent.width; height: 52; least: 5; tint: Theme.processor; interval: panel.app.monitor.interval * 2; values: panel.it.cpuPast ?? [] }
+                Trace { width: parent.width; height: Theme.px(52); least: 5; tint: Theme.processor; interval: panel.app.monitor.interval * 2; values: panel.it.cpuPast ?? [] }
             }
             Column {
                 width: parent.width
                 spacing: 6
                 Fact { name: qsTr("Memory"); value: Say.bytes(panel.it.memory) }
-                Trace { width: parent.width; height: 52; least: 1048576; tint: Theme.memory; interval: panel.app.monitor.interval * 2; values: panel.it.memoryPast ?? []; say: v => Say.bytes(v) }
+                Trace { width: parent.width; height: Theme.px(52); least: 1048576; tint: Theme.memory; interval: panel.app.monitor.interval * 2; values: panel.it.memoryPast ?? []; say: v => Say.bytes(v) }
             }
             Column {
                 width: parent.width
@@ -101,12 +101,12 @@ Rectangle {
             Rectangle {
                 visible: !!panel.it.command
                 width: parent.width
-                height: Math.min(120, line.implicitHeight + 34)
+                height: Math.min(Theme.px(120), line.implicitHeight + 20 + Theme.px(14))
                 radius: 12
                 color: Theme.action
                 clip: true
                 Words { x: 11; y: 8; text: qsTr("Command") }
-                TextEdit { id: line; x: 11; y: 25; width: parent.width - 22; text: panel.it.command ?? ""; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Qt.alpha(Theme.accent, 0.5); font.pixelSize: 11; font.family: "monospace"; Accessible.name: qsTr("Command") }
+                TextEdit { id: line; x: 11; y: 11 + Theme.px(14); width: parent.width - 22; text: panel.it.command ?? ""; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText; color: Theme.text; selectionColor: Qt.alpha(Theme.accent, 0.5); font.pixelSize: Theme.px(11); font.family: "monospace"; Accessible.name: qsTr("Command") }
             }
         }
     }
@@ -119,6 +119,7 @@ Rectangle {
         PillButton { text: qsTr("Force end"); onClicked: panel.app.end(panel.it, true) }
     }
     Words {
+        id: whose
         visible: panel.it.mine === false
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14 }
         wrapMode: Text.Wrap

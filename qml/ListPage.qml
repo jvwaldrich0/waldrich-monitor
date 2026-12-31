@@ -9,23 +9,23 @@ Item {
     property string opened // the key of what is open beside the list
     property alias finder: finder
     property alias list: list
-    readonly property bool split: width >= 660
+    readonly property bool split: width >= Theme.px(660)
     property real reveal: opened ? 1 : 0
     Behavior on reveal { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
-    readonly property int whole: split ? Math.min(340, width * 0.44) : width
+    readonly property int whole: split ? Math.min(Theme.px(340), width * 0.44) : width
     readonly property int listWidth: width - (split ? Math.round((whole + 12) * reveal) : 0)
 
     // which columns fit, from the most to the least useful
     readonly property var columns: {
         const all = [["cpu", 62], ["memory", 82], ["disk", 86], ["pid", 62], ["user", 96]].filter(c => c[0] === "pid" ? !apps : c[0] !== "user" || !apps && rows.scope !== "mine");
-        let room = listWidth - 14 - (apps ? 180 : 200);
-        const kept = all.filter(([name, w]) => (room -= w) >= 0 || name === "cpu");
+        let room = listWidth - 14 - Theme.px(apps ? 180 : 200);
+        const kept = all.filter(([name, w]) => (room -= Theme.px(w)) >= 0 || name === "cpu");
         const out = {};
         let x = listWidth - 14;
         for (const name of ["disk", "memory", "cpu", "pid", "user"]) {
             const c = kept.find(k => k[0] === name);
             if (c)
-                out[name] = { x: x -= c[1], w: c[1] };
+                out[name] = { x: x -= Theme.px(c[1]), w: Theme.px(c[1]) };
         }
         out.end = x;
         return out;
@@ -70,25 +70,25 @@ Item {
         id: finder
         visible: page.split || page.reveal < 1
         opacity: page.split ? 1 : 1 - page.reveal
-        width: Math.min(380, page.listWidth - (page.apps ? 0 : filters.width + 10))
-        height: 36
+        width: Math.min(Theme.px(380), page.listWidth - (page.apps ? 0 : filters.width + 10))
+        height: Theme.px(36)
         atRight: false
         hint: qsTr("Search")
-        input.leftPadding: 24
-        room: text ? 24 : 0
+        input.leftPadding: 8 + Theme.px(16)
+        room: text ? Theme.px(24) : 0
         onTextChanged: list.positionViewAtBeginning()
         onAccepted: if (list.count) { list.currentIndex = 0; list.forceActiveFocus(); }
         Keys.onDownPressed: { list.currentIndex = 0; list.forceActiveFocus(); }
         Keys.onEscapePressed: { text = ""; list.forceActiveFocus(); }
-        Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 16; color: Theme.dim }
-        GlyphButton { visible: finder.text !== ""; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 24; height: 24; size: 15; glyph: "close"; label: qsTr("Clear"); onClicked: { finder.text = ""; finder.input.forceActiveFocus(); } }
+        Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Theme.px(16); color: Theme.dim }
+        GlyphButton { visible: finder.text !== ""; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: Theme.px(24); height: width; size: Theme.px(15); glyph: "close"; label: qsTr("Clear"); onClicked: { finder.text = ""; finder.input.forceActiveFocus(); } }
     }
     Row {
         id: filters
         visible: !page.apps && finder.visible
         opacity: finder.opacity
         x: page.listWidth - width
-        height: 36
+        height: Theme.px(36)
         spacing: 4
         readonly property var scopes: [{ id: "mine", name: qsTr("Mine") }, { id: "system", name: qsTr("System") }, { id: "all", name: qsTr("All") }]
         Chip {
@@ -99,23 +99,23 @@ Item {
             text: filters.scopes.find(s => s.id === rows.scope).name
             onClicked: page.app.pick(filters.scopes, filters.scopes.findIndex(s => s.id === rows.scope), mapToItem(null, 0, height + 4), i => rows.scope = filters.scopes[i].id)
         }
-        GlyphButton { anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; glyph: "account-tree"; active: rows.tree; label: rows.tree ? qsTr("As a list") : qsTr("As a tree"); onClicked: page.toggleTree() }
+        GlyphButton { anchors.verticalCenter: parent.verticalCenter; width: Theme.px(30); height: width; glyph: "account-tree"; active: rows.tree; label: rows.tree ? qsTr("As a list") : qsTr("As a tree"); onClicked: page.toggleTree() }
     }
     function toggleTree() { rows.tree = !rows.tree; }
 
     Item {
         id: head
-        y: 44
+        y: 8 + finder.height
         visible: finder.visible
         opacity: finder.opacity
         width: page.listWidth
-        height: 26
+        height: Theme.px(26)
         component Title: Item {
             id: title
             required property string column
             required property string text
             property bool atRight: true
-            readonly property var place: page.columns[column] ?? { x: 8, w: 90 }
+            readonly property var place: page.columns[column] ?? { x: 8, w: Theme.px(90) }
             readonly property bool on: rows.sort === column
             visible: column === "name" || page.columns[column] !== undefined
             x: place.x
@@ -128,8 +128,8 @@ Item {
             Keys.onSpacePressed: page.sortBy(column)
             Keys.onReturnPressed: page.sortBy(column)
             Rectangle { visible: title.activeFocus; anchors { fill: parent; rightMargin: -6 } radius: 7; color: "transparent"; border.color: Theme.accent; border.width: 2 }
-            Text { id: words; anchors { verticalCenter: parent.verticalCenter; right: title.atRight ? parent.right : undefined; left: title.atRight ? undefined : parent.left; leftMargin: 26 } text: title.text; color: title.on || touch.containsMouse ? Theme.text : Theme.dim; font.pixelSize: 11; font.weight: Font.DemiBold }
-            Glyph { visible: title.on; anchors { verticalCenter: parent.verticalCenter; right: title.atRight ? words.left : undefined; left: title.atRight ? undefined : words.right; margins: 2 } name: rows.down ? "arrow-downward" : "arrow-upward"; size: 11; color: Theme.accent }
+            Text { id: words; anchors { verticalCenter: parent.verticalCenter; right: title.atRight ? parent.right : undefined; left: title.atRight ? undefined : parent.left; leftMargin: 4 + Theme.px(22) } text: title.text; color: title.on || touch.containsMouse ? Theme.text : Theme.dim; font.pixelSize: Theme.px(11); font.weight: Font.DemiBold }
+            Glyph { visible: title.on; anchors { verticalCenter: parent.verticalCenter; right: title.atRight ? words.left : undefined; left: title.atRight ? undefined : words.right; margins: 2 } name: rows.down ? "arrow-downward" : "arrow-upward"; size: Theme.px(11); color: Theme.accent }
             MouseArea { id: touch; anchors.fill: parent; hoverEnabled: true; onClicked: page.sortBy(title.column) }
         }
         Title { column: "name"; text: qsTr("Name"); atRight: false }
@@ -142,7 +142,7 @@ Item {
     }
     ListView {
         id: list
-        anchors { fill: parent; topMargin: 74; rightMargin: page.width - page.listWidth }
+        anchors { fill: parent; topMargin: head.y + head.height + 4; rightMargin: page.width - page.listWidth }
         visible: finder.visible
         enabled: page.split || !page.opened
         opacity: finder.opacity
@@ -182,10 +182,10 @@ Item {
     Column {
         visible: list.count === 0 && page.app.monitor.ready && finder.visible
         x: (page.listWidth - width) / 2
-        y: Math.max(120, parent.height * 0.36)
+        y: Math.max(Theme.px(120), parent.height * 0.36)
         spacing: 10
-        Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: 40; name: "search"; color: Theme.faint }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Nothing found"); color: Theme.dim; font.pixelSize: 13 }
+        Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: Theme.px(40); name: "search"; color: Theme.faint }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Nothing found"); color: Theme.dim; font.pixelSize: Theme.px(13) }
     }
     Details {
         visible: page.reveal > 0

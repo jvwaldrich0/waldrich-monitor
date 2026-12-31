@@ -8,7 +8,7 @@ Item {
     required property var item
     required property int index
     readonly property bool on: holder.opened === item.key
-    height: 34
+    height: Theme.px(34)
     Accessible.role: Accessible.ListItem
     Accessible.name: Say.group(item) + ", " + Say.percent(item.cpu) + ", " + Say.bytes(item.memory)
     Accessible.onPressAction: holder.open(item.key)
@@ -24,7 +24,7 @@ Item {
         elide: Text.ElideRight
         textFormat: Text.PlainText
         color: Theme.dim
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
         font.features: ({ "tnum": 1 })
     }
     Rectangle {
@@ -54,15 +54,15 @@ Item {
         visible: row.item.folds
         x: 6 + Math.min(row.item.depth, 12) * 16
         anchors.verticalCenter: parent.verticalCenter
-        width: 22
-        height: 22
-        size: 16
+        width: Theme.px(22)
+        height: width
+        size: Theme.px(16)
         activeFocusOnTab: false
         glyph: row.item.open ? "keyboard-arrow-down" : "chevron-right"
         label: row.item.open ? qsTr("Close") : qsTr("Show what is inside")
         onClicked: row.holder.fold(row.item)
     }
-    Picture { id: face; x: fold.x + 25; anchors.verticalCenter: parent.verticalCenter; size: row.item.app ? 22 : 18; icon: row.item.icon; glyph: row.item.app ? "settings" : "terminal"; opacity: row.item.app || row.item.icon ? 1 : 0.7 }
+    Picture { id: face; x: fold.x + 3 + Theme.px(22); anchors.verticalCenter: parent.verticalCenter; size: Theme.px(row.item.app ? 22 : 18); icon: row.item.icon; glyph: row.item.app ? "settings" : "terminal"; opacity: row.item.app || row.item.icon ? 1 : 0.7 }
     Text {
         id: name
         anchors { left: face.right; leftMargin: 9; verticalCenter: parent.verticalCenter }
@@ -71,15 +71,15 @@ Item {
         text: Say.group(row.item)
         textFormat: Text.PlainText
         color: Theme.text
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         font.weight: row.item.app ? Font.Medium : Font.Normal
     }
-    Text { visible: row.item.count > 1 && x + width < row.holder.nameWidth; anchors { left: name.right; leftMargin: 7; baseline: name.baseline } text: row.item.count; color: Theme.faint; font.pixelSize: 11; font.features: ({ "tnum": 1 }) }
+    Text { visible: row.item.count > 1 && x + width < row.holder.nameWidth; anchors { left: name.right; leftMargin: 7; baseline: name.baseline } text: row.item.count; color: Theme.faint; font.pixelSize: Theme.px(11); font.features: ({ "tnum": 1 }) }
     Rectangle { // the more it uses, the more it shows
         readonly property var place: row.holder.columns.cpu
         x: place.x + 8
         width: place.w
-        height: 22
+        height: Theme.px(22)
         radius: 7
         anchors.verticalCenter: parent.verticalCenter
         color: Qt.alpha(row.item.cpu >= 25 ? Theme.warning : Theme.processor, Math.min(0.42, row.item.cpu / 50))

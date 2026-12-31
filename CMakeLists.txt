@@ -24,7 +24,7 @@ set(CORE src/machine.h src/machine.cpp src/gpu.cpp src/apps.h src/apps.cpp src/m
 function(add_app name)
     qt_add_executable(${name} src/main.cpp)
     qt_add_qml_module(${name} URI WaldrichMonitor OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${name}-qml/WaldrichMonitor
-        SOURCES ${CORE} src/graph.h src/graph.cpp src/eye.h src/eye.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+        SOURCES ${CORE} src/graph.h src/graph.cpp src/eye.h src/eye.cpp src/desktop.h src/desktop.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
         QML_FILES ${QML_FILES})
     target_include_directories(${name} PRIVATE src)
     target_compile_definitions(${name} PRIVATE APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}")
@@ -53,6 +53,11 @@ if(TARGET Qt6::Test)
     target_link_libraries(tst_monitor PRIVATE Qt6::Qml Qt6::Test KF6::ConfigCore ${CMAKE_DL_LIBS})
     add_test(NAME monitor COMMAND tst_monitor)
     set_tests_properties(monitor PROPERTIES TIMEOUT 120)
+    qt_add_executable(tst_look EXCLUDE_FROM_ALL tests/tst_look.cpp src/desktop.h src/desktop.cpp)
+    target_include_directories(tst_look PRIVATE src)
+    target_compile_options(tst_look PRIVATE -Wall -Wextra)
+    target_link_libraries(tst_look PRIVATE Qt6::Gui Qt6::Qml Qt6::Test KF6::ConfigCore)
+    add_test(NAME look COMMAND dbus-run-session -- $<TARGET_FILE:tst_look>) # on a bus of its own, away from the desktop
 endif()
 
 configure_file(data/waldrich-monitor.desktop.in ${APP_ID}.desktop @ONLY)

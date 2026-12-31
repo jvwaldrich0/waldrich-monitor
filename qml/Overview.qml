@@ -16,7 +16,7 @@ Item {
 
     // Rows of cards of the same height. What is left of the window is shared between them.
     readonly property var cards: [memory, network, graphics, heats, drives, busy].filter(c => c.wanted)
-    readonly property int columns: width >= 800 ? 3 : width >= 560 ? 2 : 1
+    readonly property int columns: width >= Theme.px(800) ? 3 : width >= Theme.px(560) ? 2 : 1
     readonly property var spots: {
         const w = (width - gap * (columns - 1)) / columns, rows = [];
         cards.forEach((c, i) => { const r = Math.floor(i / columns); rows[r] = Math.max(rows[r] ?? 0, c.base); });
@@ -44,7 +44,7 @@ Item {
         width: spot?.w ?? 300
         height: spot?.h ?? base
     }
-    component Small: Text { color: Theme.dim; font.pixelSize: 11; textFormat: Text.PlainText; font.features: ({ "tnum": 1 }) }
+    component Small: Text { color: Theme.dim; font.pixelSize: Theme.px(11); textFormat: Text.PlainText; font.features: ({ "tnum": 1 }) }
 
     Flickable {
         id: flick
@@ -56,7 +56,7 @@ Item {
 
         Panel {
             id: hero
-            readonly property real base: 191 + foot.height
+            readonly property real base: 55 + Theme.px(22) + Theme.px(84) + Theme.px(30) + foot.height
             width: parent.width
             height: page.spots.hero
             glyph: "memory"
@@ -64,12 +64,12 @@ Item {
             note: page.now.cpuName ?? ""
             tint: Theme.processor
             value: Say.percent(page.now.cpu)
-            Trace { width: parent.width; height: 84 + Math.max(0, hero.height - hero.base); most: 100; tint: Theme.processor; interval: page.monitor.interval; values: page.past.cpu }
+            Trace { width: parent.width; height: Theme.px(84) + Math.max(0, hero.height - hero.base); most: 100; tint: Theme.processor; interval: page.monitor.interval; values: page.past.cpu }
             Row { // the cores
                 id: cores
                 readonly property int count: page.now.cores?.length ?? 0
                 width: parent.width
-                height: 30
+                height: Theme.px(30)
                 spacing: count > 24 ? 2 : 4
                 Repeater {
                     model: cores.count
@@ -107,7 +107,7 @@ Item {
         Spot {
             id: memory
             kind: "memory"
-            base: 136
+            base: 46 + Theme.px(22) + Theme.px(54) + Theme.px(14)
             readonly property real share: page.now.memoryTotal ? page.now.memoryUsed / page.now.memoryTotal : 0
             glyph: "memory-alt"
             name: qsTr("Memory")
@@ -117,7 +117,7 @@ Item {
             Trace { width: parent.width; height: implicitHeight + memory.spare; most: page.now.memoryTotal ?? 1; tint: Theme.memory; interval: page.monitor.interval; values: page.past.memoryUsed; say: v => Say.bytes(v) }
             Item {
                 width: parent.width
-                height: 14
+                height: Theme.px(14)
                 Small { text: Say.percent(memory.share * 100) + "  ·  " + qsTr("Cache %1").arg(Say.bytes(page.now.memoryCache)); width: parent.width - swap.width - 10; elide: Text.ElideRight }
                 Small { id: swap; visible: page.now.swapTotal > 0; anchors.right: parent.right; text: visible ? qsTr("Swap %1").arg(Say.percent(100 * page.now.swapUsed / page.now.swapTotal)) : ""; color: page.now.swapUsed > page.now.swapTotal * 0.85 ? Theme.warning : Theme.dim }
             }
@@ -125,7 +125,7 @@ Item {
         Spot {
             id: network
             kind: "network"
-            base: 136
+            base: 46 + Theme.px(22) + Theme.px(54) + Theme.px(14)
             glyph: "lan"
             name: qsTr("Network")
             tint: Theme.network
@@ -133,13 +133,13 @@ Item {
             Trace { width: parent.width; height: implicitHeight + network.spare; least: 65536; tint: Theme.network; interval: page.monitor.interval; values: page.past.down; others: page.past.up; say: v => Say.rate(v) }
             Item {
                 width: parent.width
-                height: 14
+                height: Theme.px(14)
                 Row {
                     spacing: 4
-                    Glyph { name: "arrow-downward"; size: 12; color: Theme.network; anchors.verticalCenter: parent.verticalCenter }
+                    Glyph { name: "arrow-downward"; size: Theme.px(12); color: Theme.network; anchors.verticalCenter: parent.verticalCenter }
                     Small { text: Say.bytes(page.now.received) }
                     Item { width: 8; height: 1 }
-                    Glyph { name: "arrow-upward"; size: 12; color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
+                    Glyph { name: "arrow-upward"; size: Theme.px(12); color: Theme.dim; anchors.verticalCenter: parent.verticalCenter }
                     Small { text: Say.bytes(page.now.sent) }
                 }
                 Small { anchors.right: parent.right; text: "↑ " + Say.rate(page.now.up) }
@@ -148,7 +148,7 @@ Item {
         Spot {
             id: graphics
             kind: "graphics"
-            base: page.gpus.length === 1 ? 134 : 50 + 52 * page.gpus.length
+            base: page.gpus.length === 1 ? 44 + Theme.px(22) + Theme.px(54) + Theme.px(14) : 28 + Theme.px(22) + (16 + Theme.px(22) + Theme.px(14)) * page.gpus.length
             wanted: page.gpus.length > 0
             glyph: "developer-board"
             name: qsTr("Graphics")
@@ -163,10 +163,10 @@ Item {
                     readonly property bool alone: page.gpus.length === 1
                     width: parent.width
                     spacing: 7
-                    Trace { width: parent.width; height: gpu.alone ? implicitHeight + graphics.spare : 22 + graphics.spare / page.gpus.length; most: 100; tint: Theme.graphics; interval: page.monitor.interval; values: page.past["gpu" + gpu.index] }
+                    Trace { width: parent.width; height: gpu.alone ? implicitHeight + graphics.spare : Theme.px(22) + graphics.spare / page.gpus.length; most: 100; tint: Theme.graphics; interval: page.monitor.interval; values: page.past["gpu" + gpu.index] }
                     Item {
                         width: parent.width
-                        height: 14
+                        height: Theme.px(14)
                         Small { width: parent.width - more.width - 10; elide: Text.ElideRight; text: gpu.card.name ?? "" }
                         Small {
                             id: more
@@ -180,7 +180,7 @@ Item {
         Spot {
             id: heats
             kind: "heats"
-            base: 51 + 24 * Math.min(4, page.heat.length)
+            base: 29 + Theme.px(22) + (10 + Theme.px(14)) * Math.min(4, page.heat.length)
             wanted: page.heat.length > 0
             glyph: "device-thermostat"
             name: qsTr("Temperatures")
@@ -197,10 +197,10 @@ Item {
                         required property int index
                         readonly property var it: page.heat[index] ?? ({ value: 0, limit: 100 })
                         width: parent.width
-                        height: 14
-                        Small { id: part; width: 92; elide: Text.ElideRight; text: ({ cpu: qsTr("Processor"), disk: qsTr("Disk"), memory: qsTr("Memory"), wifi: "Wi-Fi" })[warm.it.kind] + (warm.it.name ? " " + warm.it.name : "") }
+                        height: Theme.px(14)
+                        Small { id: part; width: Theme.px(92); elide: Text.ElideRight; text: ({ cpu: qsTr("Processor"), disk: qsTr("Disk"), memory: qsTr("Memory"), wifi: "Wi-Fi" })[warm.it.kind] + (warm.it.name ? " " + warm.it.name : "") }
                         Meter { anchors { left: part.right; right: hot.left; rightMargin: 10; verticalCenter: parent.verticalCenter } share: warm.it.value / warm.it.limit; tint: Say.heat(warm.it.value, warm.it.limit) }
-                        Small { id: hot; width: 40; anchors.right: parent.right; horizontalAlignment: Text.AlignRight; color: Theme.text; text: Say.degrees(warm.it.value) }
+                        Small { id: hot; width: Theme.px(40); anchors.right: parent.right; horizontalAlignment: Text.AlignRight; color: Theme.text; text: Say.degrees(warm.it.value) }
                     }
                 }
             }
@@ -208,12 +208,12 @@ Item {
         Spot {
             id: drives
             kind: "drives"
-            base: 116 + 33 * page.disks.length
+            base: 46 + Theme.px(22) + Theme.px(34) + Theme.px(14) + (19 + Theme.px(14)) * page.disks.length
             glyph: "hard-drive"
             name: qsTr("Disks")
             tint: Theme.disk
             value: Say.rate((page.now.reading ?? 0) + (page.now.writing ?? 0))
-            Trace { width: parent.width; height: 34 + drives.spare; least: 1048576; tint: Theme.disk; interval: page.monitor.interval; values: page.past.reading; others: page.past.writing; say: v => Say.rate(v) }
+            Trace { width: parent.width; height: Theme.px(34) + drives.spare; least: 1048576; tint: Theme.disk; interval: page.monitor.interval; values: page.past.reading; others: page.past.writing; say: v => Say.rate(v) }
             Small { width: parent.width; elide: Text.ElideRight; text: qsTr("Read %1").arg(Say.rate(page.now.reading)) + "  ·  " + qsTr("Write %1").arg(Say.rate(page.now.writing)) }
             Repeater {
                 model: page.disks.length
@@ -226,7 +226,7 @@ Item {
                     spacing: 5
                     Item {
                         width: parent.width
-                        height: 14
+                        height: Theme.px(14)
                         Small { width: parent.width - left.width - 10; elide: Text.ElideRight; color: Theme.text; text: disk.it.path === "/" ? qsTr("System") : disk.it.path === "/home" ? qsTr("Home") : disk.it.path.split("/").pop() }
                         Small { id: left; anchors.right: parent.right; text: qsTr("%1 free of %2").arg(Say.bytes(disk.it.available)).arg(Say.bytes(disk.it.total)) }
                     }
@@ -237,7 +237,7 @@ Item {
         Spot {
             id: busy
             kind: "busy"
-            base: 194
+            base: 37 + Theme.px(22) + 5 * Theme.px(27)
             glyph: "monitor-heart"
             name: qsTr("Using the most")
             tint: Theme.dim
@@ -253,7 +253,7 @@ Item {
                         readonly property var it: page.monitor.top[index] ?? ({ name: "", icon: "", key: "" })
                         x: -6
                         width: parent.width + 12
-                        height: 27
+                        height: Theme.px(27)
                         radius: 9
                         color: area.containsMouse ? Theme.hover : "transparent"
                         border.width: activeFocus ? 2 : 0
@@ -264,10 +264,10 @@ Item {
                         Accessible.onPressAction: page.open(it.key)
                         Keys.onReturnPressed: page.open(it.key)
                         Keys.onSpacePressed: page.open(it.key)
-                        Picture { id: face; x: 6; anchors.verticalCenter: parent.verticalCenter; size: 18; icon: line.it.icon }
-                        Text { anchors { left: face.right; leftMargin: 9; right: use.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: line.it.name; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 12 }
-                        Small { id: use; width: 46; anchors { right: room.left; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: Say.percent(line.it.cpu); color: line.it.cpu >= 25 ? Theme.warning : Theme.dim }
-                        Small { id: room; width: 68; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: Say.bytes(line.it.memory) }
+                        Picture { id: face; x: 6; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(18); icon: line.it.icon }
+                        Text { anchors { left: face.right; leftMargin: 9; right: use.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: line.it.name; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: Theme.px(12) }
+                        Small { id: use; width: Theme.px(46); anchors { right: room.left; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: Say.percent(line.it.cpu); color: line.it.cpu >= 25 ? Theme.warning : Theme.dim }
+                        Small { id: room; width: Theme.px(68); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: Say.bytes(line.it.memory) }
                         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: page.open(line.it.key) }
                     }
                 }

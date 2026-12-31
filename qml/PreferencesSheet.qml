@@ -10,14 +10,14 @@ Sheet {
     subtitle: "Monitor " + Qt.application.version
     Item {
         width: parent.width
-        height: Math.max(28, words.height)
+        height: Math.max(Theme.px(28), words.height)
         Column {
             id: words
             width: parent.width - chip.width - 14
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("Read the computer"); color: Theme.text; font.pixelSize: 13 }
-            Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("The list of processes takes twice as long. Nothing is read while the window can't be seen."); color: Theme.dim; font.pixelSize: 11 }
+            Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("Read the computer"); color: Theme.text; font.pixelSize: Theme.px(13) }
+            Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("The list of processes takes twice as long. Nothing is read while the window can't be seen."); color: Theme.dim; font.pixelSize: Theme.px(11) }
         }
         Chip {
             id: chip

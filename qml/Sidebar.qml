@@ -15,7 +15,7 @@ Item {
         property string count
         readonly property bool on: side.app.page === kind
         width: parent.width
-        height: 32
+        height: Theme.px(32)
         radius: 10
         color: on ? Qt.alpha(Theme.accent, Theme.dark ? 0.24 : 0.16) : area.containsMouse ? Theme.hover : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.quick } }
@@ -27,9 +27,9 @@ Item {
         Accessible.onPressAction: side.app.go(kind)
         Keys.onReturnPressed: side.app.go(kind)
         Keys.onSpacePressed: side.app.go(kind)
-        Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 17; name: entry.glyph; color: entry.on ? Theme.accent : Theme.dim }
-        Text { anchors { left: parent.left; leftMargin: 36; right: number.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: entry.name; color: Theme.text; font.pixelSize: 13; font.weight: entry.on ? Font.DemiBold : Font.Normal }
-        Text { id: number; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: entry.count; color: Theme.dim; font.pixelSize: 11; font.features: ({ "tnum": 1 }) }
+        Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(17); name: entry.glyph; color: entry.on ? Theme.accent : Theme.dim }
+        Text { anchors { left: parent.left; leftMargin: 19 + Theme.px(17); right: number.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: entry.name; color: Theme.text; font.pixelSize: Theme.px(13); font.weight: entry.on ? Font.DemiBold : Font.Normal }
+        Text { id: number; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: entry.count; color: Theme.dim; font.pixelSize: Theme.px(11); font.features: ({ "tnum": 1 }) }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: side.app.go(entry.kind) }
     }
     component Brief: Item {
@@ -39,14 +39,14 @@ Item {
         property real share: -1
         property color tint: Theme.accent
         width: parent.width
-        height: share < 0 ? 18 : 27
-        Text { x: 10; text: brief.name; color: Theme.dim; font.pixelSize: 11 }
-        Text { anchors { right: parent.right; rightMargin: 10 } text: brief.value; color: Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold; font.features: ({ "tnum": 1 }) }
-        Meter { visible: brief.share >= 0; x: 10; y: 19; width: parent.width - 20; height: 4; share: brief.share; tint: brief.tint }
+        height: (share < 0 ? 4 : 13) + Theme.px(14)
+        Text { x: 10; text: brief.name; color: Theme.dim; font.pixelSize: Theme.px(11) }
+        Text { anchors { right: parent.right; rightMargin: 10 } text: brief.value; color: Theme.text; font.pixelSize: Theme.px(11); font.weight: Font.DemiBold; font.features: ({ "tnum": 1 }) }
+        Meter { visible: brief.share >= 0; x: 10; y: 5 + Theme.px(14); width: parent.width - 20; height: 4; share: brief.share; tint: brief.tint }
     }
 
     Column {
-        anchors { fill: parent; topMargin: 46; leftMargin: 8; rightMargin: 8 }
+        anchors { fill: parent; topMargin: 32 + Theme.px(14); leftMargin: 8; rightMargin: 8 }
         spacing: 2
         Entry { glyph: "speed"; name: qsTr("Overview"); kind: "overview" }
         Entry { glyph: "apps"; name: qsTr("Apps"); kind: "apps" }
