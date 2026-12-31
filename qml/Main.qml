@@ -7,7 +7,8 @@ Window {
     required property var monitor
     property string page: "overview" // overview, apps or processes
     readonly property bool filled: visibility === Window.Maximized || visibility === Window.FullScreen
-    readonly property bool compact: width < 760 // the pages are at the top, without a sidebar
+    readonly property bool compact: width < Theme.px(760) // the pages are at the top, without a sidebar
+    readonly property int sideWidth: compact ? 0 : Theme.px(200)
     readonly property bool sheetOpen: [ask, preferences, picker].some(s => s.open)
     readonly property var pages: [{ id: "overview", name: qsTr("Overview"), glyph: "speed" }, { id: "apps", name: qsTr("Apps"), glyph: "apps" }, { id: "processes", name: qsTr("Processes"), glyph: "list" }]
     readonly property Item sight: page === "overview" ? overview : page === "apps" ? apps : processes
@@ -18,8 +19,8 @@ Window {
     visible: true
     width: 1080
     height: 720
-    minimumWidth: 380
-    minimumHeight: 480
+    minimumWidth: Math.max(380, Theme.px(380))
+    minimumHeight: Math.max(480, Math.min(Theme.px(480), Screen.desktopAvailableHeight * 0.9))
 
     function go(page) {
         if (page === window.page)
@@ -99,7 +100,7 @@ Window {
     Rectangle {
         visible: !window.compact
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: window.filled ? 0 : 1 }
-        width: 199
+        width: window.sideWidth - 1
         topLeftRadius: window.filled ? 0 : 11
         bottomLeftRadius: topLeftRadius
         color: Theme.sideGlass()
@@ -114,29 +115,29 @@ Window {
                 window.startSystemMove();
         }
         onDoubleClicked: mouse => {
-            if (mouse.y < 48)
+            if (mouse.y < 18 + Theme.px(30))
                 window.filled ? window.showNormal() : window.showMaximized();
         }
     }
-    Sidebar { visible: !window.compact; width: 200; height: parent.height; app: window }
+    Sidebar { visible: !window.compact; width: window.sideWidth; height: parent.height; app: window }
 
     Item {
         id: main
-        anchors { fill: parent; leftMargin: window.compact ? 12 : 216; rightMargin: window.compact ? 12 : 16; topMargin: 12; bottomMargin: window.compact ? 12 : 16 }
-        Text { x: window.compact ? 72 : 4; height: 30; verticalAlignment: Text.AlignVCenter; width: corner.x - x - 8; elide: Text.ElideRight; text: window.pages.find(p => p.id === window.page).name; color: Theme.text; font.pixelSize: window.compact ? 15 : 19; font.weight: Font.DemiBold }
+        anchors { fill: parent; leftMargin: window.compact ? 12 : window.sideWidth + 16; rightMargin: window.compact ? 12 : 16; topMargin: 12; bottomMargin: window.compact ? 12 : 16 }
+        Text { x: window.compact ? 72 : 4; height: Theme.px(30); verticalAlignment: Text.AlignVCenter; width: corner.x - x - 8; elide: Text.ElideRight; text: window.pages.find(p => p.id === window.page).name; color: Theme.text; font.pixelSize: Theme.px(window.compact ? 15 : 19); font.weight: Font.DemiBold }
         Row {
             id: corner
             anchors.right: parent.right
             spacing: 2
             Repeater {
                 model: window.compact ? window.pages : []
-                GlyphButton { required property var modelData; width: 30; height: 30; glyph: modelData.glyph; label: modelData.name; active: window.page === modelData.id; onClicked: window.go(modelData.id) }
+                GlyphButton { required property var modelData; width: Theme.px(30); height: width; glyph: modelData.glyph; label: modelData.name; active: window.page === modelData.id; onClicked: window.go(modelData.id) }
             }
-            GlyphButton { width: 30; height: 30; glyph: "settings"; label: qsTr("Preferences"); onClicked: preferences.open = true }
+            GlyphButton { width: Theme.px(30); height: width; glyph: "settings"; label: qsTr("Preferences"); onClicked: preferences.open = true }
         }
         Item {
             id: stage
-            anchors { fill: parent; topMargin: 40 }
+            anchors { fill: parent; topMargin: 10 + Theme.px(30) }
             transform: Translate { id: slide }
             ParallelAnimation {
                 id: turn
@@ -160,7 +161,7 @@ Window {
             Page { id: processes; kind: "processes"; sourceComponent: ListPage { app: window; apps: false } }
         }
     }
-    WindowButtons { x: 18; y: 17.5; window: window }
+    WindowButtons { x: 18; y: 2.5 + Theme.px(15); window: window }
 
     Toast { id: note; z: 30; lift: 18 }
     PreferencesSheet { id: preferences; app: window }
